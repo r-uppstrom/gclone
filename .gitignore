@@ -1,0 +1,49 @@
+# Unity-genererade mappar (byggs om automatiskt, ska inte in i git)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Autogenererade filer från IDE:er
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Byggen
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-build.properties
+sysinfo.txt
+
+# Gradle / Android
+.gradle/
+/[Aa]ssets/[Pp]lugins/[Aa]ndroid/gradleTemplate.properties.meta
+
+# OS-skräp
+.DS_Store
+Thumbs.db
+Desktop.ini
