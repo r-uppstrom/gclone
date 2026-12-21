@@ -188,9 +188,15 @@ namespace Gclone.EditorTools
             for (int i = 0; i < 4; i++)
                 Block($"Pelare {i + 1}", level, new Vector3(-10 + i * 2.5f, 0.5f + i * 0.5f, -6), new Vector3(1, 1 + i, 1), stone);
 
-            // Isplatta – hal yta (GorillaLocomotion.Surface)
-            var icePlate = Block("Isplatta", level, new Vector3(8, 0.05f, -8), new Vector3(6, 0.1f, 6), ice);
-            icePlate.gameObject.AddComponent<GorillaLocomotion.Surface>().slipPercentage = 0.9f;
+            // Is – händerna greppar inte och kroppen glider (Surface + friktionsfritt fysikmaterial)
+            var icePhysics = GetIcePhysicMaterial();
+            var icePlate = Block("Isplatta", level, new Vector3(10, 0.05f, -10), new Vector3(10, 0.1f, 10), ice);
+            MakeIce(icePlate, icePhysics);
+            // Rutschkana: börjar uppe på en trälåda (z ≈ 3) och slutar på isplattan (z ≈ -5)
+            var iceSlide = Block("Isrutschkana", level, new Vector3(14, 1.4f, -1.5f), new Vector3(3, 0.2f, 7), ice);
+            iceSlide.rotation = Quaternion.Euler(-22f, 0, 0);
+            MakeIce(iceSlide, icePhysics);
+            Block("Rutschkana topp", level, new Vector3(14, 1.25f, 3), new Vector3(3, 2.5f, 2.5f), wood);
 
             // Spelaren
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
@@ -211,6 +217,29 @@ namespace Gclone.EditorTools
             go.transform.localScale = size;
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
             return go.transform;
+        }
+
+        static void MakeIce(Transform block, PhysicMaterial physics)
+        {
+            block.gameObject.AddComponent<GorillaLocomotion.Surface>().slipPercentage = 0.9f;
+            block.GetComponent<Collider>().sharedMaterial = physics;
+        }
+
+        static PhysicMaterial GetIcePhysicMaterial()
+        {
+            string path = $"{MaterialFolder}/Is.physicMaterial";
+            var mat = AssetDatabase.LoadAssetAtPath<PhysicMaterial>(path);
+            if (mat == null)
+            {
+                mat = new PhysicMaterial("Is");
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.staticFriction = 0f;
+            mat.dynamicFriction = 0f;
+            mat.frictionCombine = PhysicMaterialCombine.Minimum;
+            mat.bounciness = 0f;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static Material GetMaterial(string name, Color color)

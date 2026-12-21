@@ -51,6 +51,13 @@
 
         public bool disableMovement = false;
 
+        // gclone: is / hala ytor. Senaste träffens halkighet och normal, sätts i IterativeCollisionSphereCast.
+        private float lastHitSlip;
+        private Vector3 lastHitNormal;
+        private bool grippyContactThisFrame;
+        private bool slipperyContactThisFrame;
+        private Vector3 slipperyNormal;
+
         private void Awake()
         {
             if (_instance != null && _instance != this)
@@ -116,6 +123,9 @@
 
             bodyCollider.transform.eulerAngles = new Vector3(0, headCollider.transform.eulerAngles.y, 0);
 
+            grippyContactThisFrame = false; // gclone
+            slipperyContactThisFrame = false; // gclone
+
             //left hand
 
             Vector3 distanceTraveled = CurrentLeftHandPosition() - lastLeftHandPosition + Physics.gravity * 2f * Time.deltaTime * Time.deltaTime /* gclone: följer GravitySettings */;
@@ -131,7 +141,7 @@
                 {
                     firstIterationLeftHand = finalPosition - CurrentLeftHandPosition();
                 }
-                playerRigidBody.velocity = Vector3.zero;
+                firstIterationLeftHand = ApplySurfaceGrip(firstIterationLeftHand); // gclone: ersätter velocity = zero
 
                 leftHandColliding = true;
             }
@@ -151,7 +161,7 @@
                     firstIterationRightHand = finalPosition - CurrentRightHandPosition();
                 }
 
-                playerRigidBody.velocity = Vector3.zero;
+                firstIterationRightHand = ApplySurfaceGrip(firstIterationRightHand); // gclone: ersätter velocity = zero
 
                 rightHandColliding = true;
             }
@@ -221,14 +231,31 @@
             {
                 if (denormalizedVelocityAverage.magnitude > velocityLimit)
                 {
+                    Vector3 jumpVelocity; // gclone: räkna ut först, sätt sist
                     if (denormalizedVelocityAverage.magnitude * jumpMultiplier > maxJumpSpeed)
                     {
-                        playerRigidBody.velocity = denormalizedVelocityAverage.normalized * maxJumpSpeed;
+                        jumpVelocity = denormalizedVelocityAverage.normalized * maxJumpSpeed;
                     }
                     else
                     {
-                        playerRigidBody.velocity = jumpMultiplier * denormalizedVelocityAverage;
+                        jumpVelocity = jumpMultiplier * denormalizedVelocityAverage;
                     }
+
+                    // gclone: rör man bara is behåller man glidfarten och får bara skjuts ut från ytan.
+                    // Annars skulle glidfarten förstärkas varje frame tills man flyger iväg.
+                    if (slipperyContactThisFrame && !grippyContactThisFrame)
+                    {
+                        Vector3 velocity = playerRigidBody.velocity;
+                        float pushOut = Vector3.Dot(jumpVelocity, slipperyNormal);
+                        float currentOut = Vector3.Dot(velocity, slipperyNormal);
+                        if (pushOut > currentOut)
+                        {
+                            velocity += slipperyNormal * (pushOut - currentOut);
+                        }
+                        jumpVelocity = velocity;
+                    }
+
+                    playerRigidBody.velocity = jumpVelocity;
                 }
             }
 
@@ -270,6 +297,8 @@
                 Vector3 firstPosition = endPosition;
                 gorillaSurface = hitInfo.collider.GetComponent<Surface>();
                 slipPercentage = gorillaSurface != null ? gorillaSurface.slipPercentage : (!singleHand ? defaultSlideFactor : 0.001f);
+                lastHitSlip = gorillaSurface != null ? Mathf.Clamp01(gorillaSurface.slipPercentage) : 0f; // gclone
+                lastHitNormal = hitInfo.normal; // gclone
                 movementToProjectedAboveCollisionPlane = Vector3.ProjectOnPlane(startPosition + movementVector - firstPosition, hitInfo.normal) * slipPercentage;
                 if (CollisionsSphereCast(endPosition, sphereRadius, movementToProjectedAboveCollisionPlane, precision * precision, out endPosition, out hitInfo))
                 {
@@ -292,6 +321,9 @@
             //as kind of a sanity check, try a smaller spherecast. this accounts for times when the original spherecast was already touching a surface so it didn't trigger correctly
             else if (CollisionsSphereCast(startPosition, sphereRadius * precision * 0.66f, movementVector.normalized * (movementVector.magnitude + sphereRadius * precision * 0.34f), precision * 0.66f, out endPosition, out hitInfo))
             {
+                gorillaSurface = hitInfo.collider.GetComponent<Surface>(); // gclone
+                lastHitSlip = gorillaSurface != null ? Mathf.Clamp01(gorillaSurface.slipPercentage) : 0f; // gclone
+                lastHitNormal = hitInfo.normal; // gclone
                 endPosition = startPosition;
                 return true;
             } else
@@ -339,6 +371,32 @@
                 finalPosition = Vector3.zero;
                 return false;
             }
+        }
+
+        // gclone: Vanlig yta: handen sitter fast och kroppen stannar (som originalet).
+        // Hal yta: handen kan bara trycka rakt ut från ytan, inte greppa längs den,
+        // och kroppen behåller sin glidfart.
+        private Vector3 ApplySurfaceGrip(Vector3 stickMovement)
+        {
+            if (lastHitSlip <= 0f)
+            {
+                grippyContactThisFrame = true;
+                playerRigidBody.velocity = Vector3.zero;
+                return stickMovement;
+            }
+
+            slipperyContactThisFrame = true;
+            slipperyNormal = lastHitNormal;
+
+            Vector3 velocity = playerRigidBody.velocity;
+            float intoSurface = Vector3.Dot(velocity, lastHitNormal);
+            if (intoSurface < 0f)
+            {
+                playerRigidBody.velocity = velocity - lastHitNormal * intoSurface;
+            }
+
+            Vector3 alongNormal = Vector3.Project(stickMovement, lastHitNormal);
+            return alongNormal + (stickMovement - alongNormal) * (1f - lastHitSlip);
         }
 
         public bool IsHandTouching(bool forLeftHand)
