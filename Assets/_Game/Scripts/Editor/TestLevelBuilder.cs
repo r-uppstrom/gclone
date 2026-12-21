@@ -151,6 +151,10 @@ namespace Gclone.EditorTools
             RenderSettings.ambientEquatorColor = new Color(0.55f, 0.6f, 0.55f);
             RenderSettings.ambientGroundColor = new Color(0.3f, 0.28f, 0.25f);
 
+            // Spelinställningar för banan (gravitation m.m.)
+            var settings = new GameObject("Spelinställningar");
+            settings.AddComponent<Gclone.GravitySettings>().gravity = 6f;
+
             var grass = GetMaterial("Gräs", new Color(0.35f, 0.65f, 0.3f));
             var wood = GetMaterial("Trä", new Color(0.55f, 0.38f, 0.22f));
             var stone = GetMaterial("Sten", new Color(0.6f, 0.6f, 0.62f));
