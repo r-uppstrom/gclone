@@ -1,0 +1,126 @@
+using UnityEngine;
+
+namespace Gclone
+{
+    /// <summary>
+    /// Nextbotens tillstånd. Nextboten är alltid i exakt ett av dem.
+    /// </summary>
+    public enum NextbotState
+    {
+        GomDig,  // springer till ett ställe där spelaren inte ser den
+        Stalk,   // smyger långsamt mot spelaren
+        Chase,   // jagar spelaren snabbt
+    }
+
+    /// <summary>
+    /// HJÄRNAN – tillståndsmaskinen som bestämmer vad nextboten gör.
+    /// Den här filen är din!
+    ///
+    /// Hjärnan använder verktyg från kroppen (body):
+    ///   body.GoTo(plats, fart)    gå mot en plats
+    ///   body.Stop()               stå still
+    ///   body.HasArrived()         är den framme? (true/false)
+    ///   body.CanSeePlayer()       ser den spelaren? (true/false)
+    ///   body.PlayerPosition       var spelaren är
+    ///   body.FindHiddenSpot()     hitta en plats spelaren inte ser
+    ///   body.SetColor(färg)       byt färg, t.ex. Color.red
+    /// </summary>
+    [RequireComponent(typeof(NextbotBody))]
+    public class NextbotBrain : MonoBehaviour
+    {
+        [Header("Farter (meter per sekund)")]
+        public float hideSpeed = 7f;
+        public float stalkSpeed = 1.2f;
+        public float chaseSpeed = 4f;
+
+        [Header("Chase")]
+        [Tooltip("Chansen att den jagar när den ser dig. 0.5 = 50 %.")]
+        [Range(0f, 1f)]
+        public float chaseChance = 0.5f;
+        public float minChaseTime = 25f;
+        public float maxChaseTime = 35f;
+
+        [Header("Just nu (bara för att titta på)")]
+        public NextbotState state;
+
+        NextbotBody body;
+        Vector3 hideSpot;
+
+        void Start()
+        {
+            body = GetComponent<NextbotBody>();
+            StartGomDig();
+        }
+
+        // Update körs varje frame (ungefär 72–90 gånger per sekund i VR).
+        // Den kollar vilket tillstånd vi är i och kör rätt kod.
+        void Update()
+        {
+            switch (state)
+            {
+                case NextbotState.GomDig:
+                    UpdateGomDig();
+                    break;
+                case NextbotState.Stalk:
+                    UpdateStalk();
+                    break;
+                case NextbotState.Chase:
+                    UpdateChase();
+                    break;
+            }
+        }
+
+        // =====================================================================
+        // GÖM DIG  (exempel – så här kan ett tillstånd se ut)
+        // =====================================================================
+
+        // Start...() körs EN gång, när vi byter till tillståndet
+        void StartGomDig()
+        {
+            state = NextbotState.GomDig;
+            hideSpot = body.FindHiddenSpot();
+            body.SetColor(Color.blue);
+        }
+
+        // Update...() körs VARJE frame medan vi är i tillståndet
+        void UpdateGomDig()
+        {
+            body.GoTo(hideSpot, hideSpeed);
+
+            if (body.HasArrived())
+            {
+                StartStalk();
+            }
+        }
+
+        // =====================================================================
+        // STALK  (din tur!)
+        // =====================================================================
+
+        void StartStalk()
+        {
+            state = NextbotState.Stalk;
+            // Din kod här
+        }
+
+        void UpdateStalk()
+        {
+            // Din kod här
+        }
+
+        // =====================================================================
+        // CHASE  (din tur!)
+        // =====================================================================
+
+        void StartChase()
+        {
+            state = NextbotState.Chase;
+            // Din kod här
+        }
+
+        void UpdateChase()
+        {
+            // Din kod här
+        }
+    }
+}
