@@ -100,12 +100,11 @@ namespace Gclone
         void StartStalk()
         {
             state = NextbotState.Stalk;
-            // Din kod här
+            body.SetColor(Color.green);
         }
-
         void UpdateStalk()
         {
-            // Din kod här
+            body.GoTo(body.PlayerPosition, stalkSpeed);
         }
 
         // =====================================================================
