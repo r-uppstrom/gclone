@@ -19,6 +19,10 @@ namespace Gclone.EditorTools
         const string ScenePath = "Assets/_Game/Scenes/TestBana.unity";
         const string MaterialFolder = "Assets/_Game/Materials";
 
+        // Menyn är grå medan spelet körs (Play), eftersom scener inte kan byggas då
+        [MenuItem("gclone/Bygg spelare och testbana", true)]
+        static bool CanRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
         [MenuItem("gclone/Bygg spelare och testbana")]
         public static void Run()
         {

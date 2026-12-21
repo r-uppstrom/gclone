@@ -26,6 +26,9 @@ namespace Gclone.EditorTools
         const string OpenXRLoader = "UnityEngine.XR.OpenXR.OpenXRLoader";
         const string XRSettingsPath = "Assets/XR/XRGeneralSettingsPerBuildTarget.asset";
 
+        [MenuItem("gclone/Ställ in projektet för Quest", true)]
+        static bool CanRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
         [MenuItem("gclone/Ställ in projektet för Quest")]
         public static void Run()
         {
