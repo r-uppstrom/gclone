@@ -105,6 +105,20 @@ namespace Gclone
         void UpdateStalk()
         {
             body.GoTo(body.PlayerPosition, stalkSpeed);
+            if (body.CanSeePlayer()) {
+
+                
+                if(Random.value < chaseChance)
+                {
+                    StartChase();
+                    body.SetColor(Color.red);
+                }
+
+
+                else
+                    StartGomDig();
+            }
+
         }
 
         // =====================================================================
