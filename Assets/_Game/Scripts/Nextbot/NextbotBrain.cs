@@ -37,14 +37,15 @@ namespace Gclone
         [Tooltip("Chansen att den jagar när den ser dig. 0.5 = 50 %.")]
         [Range(0f, 1f)]
         public float chaseChance = 0.5f;
-        public float minChaseTime = 25f;
-        public float maxChaseTime = 35f;
+        public float minChaseTime = 5f;
+        public float maxChaseTime = 5f;
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
 
         NextbotBody body;
         Vector3 hideSpot;
+        float chaseTimer;
 
         void Start()
         {
@@ -111,7 +112,7 @@ namespace Gclone
                 if(Random.value < chaseChance)
                 {
                     StartChase();
-                    body.SetColor(Color.red);
+                    
                 }
 
 
@@ -128,12 +129,18 @@ namespace Gclone
         void StartChase()
         {
             state = NextbotState.Chase;
-            // Din kod här
+            body.SetColor(Color.red);
+            chaseTimer = Random.Range(minChaseTime, maxChaseTime);
         }
 
         void UpdateChase()
         {
-            // Din kod här
+            body.GoTo(body.PlayerPosition, chaseSpeed);
+            chaseTimer -= Time.deltaTime;
+            if (chaseTimer <= 0)
+            {
+                StartGomDig();
+            }
         }
     }
 }
