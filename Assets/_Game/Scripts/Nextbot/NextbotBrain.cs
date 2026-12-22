@@ -31,7 +31,7 @@ namespace Gclone
         [Header("Farter (meter per sekund)")]
         public float hideSpeed = 7f;
         public float stalkSpeed = 1.2f;
-        public float chaseSpeed = 4f;
+        public float chaseSpeed = 5f;
 
         [Header("Chase")]
         [Tooltip("Chansen att den jagar när den ser dig. 0.5 = 50 %.")]

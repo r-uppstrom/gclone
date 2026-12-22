@@ -2923,7 +2923,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hideSpeed: 7
   stalkSpeed: 1.2
-  chaseSpeed: 4
+  chaseSpeed: 5
   chaseChance: 0.5
   minChaseTime: 25
   maxChaseTime: 35
