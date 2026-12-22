@@ -10,6 +10,7 @@ namespace Gclone
         GomDig,  // springer till ett ställe där spelaren inte ser den
         Stalk,   // smyger långsamt mot spelaren
         Chase,   // jagar spelaren snabbt
+        Fangad,
     }
 
     /// <summary>
@@ -24,6 +25,10 @@ namespace Gclone
     ///   body.PlayerPosition       var spelaren är
     ///   body.FindHiddenSpot()     hitta en plats spelaren inte ser
     ///   body.SetColor(färg)       byt färg, t.ex. Color.red
+    ///   body.DistanceToPlayer     hur långt det är till spelaren, i meter
+    ///   body.ShowJumpscare()      visa jumpscare-bilden
+    ///   body.HideJumpscare()      ta bort jumpscare-bilden
+    ///   body.RespawnPlayer()      flytta spelaren tillbaka till start
     /// </summary>
     [RequireComponent(typeof(NextbotBody))]
     public class NextbotBrain : MonoBehaviour
@@ -32,13 +37,14 @@ namespace Gclone
         public float hideSpeed = 7f;
         public float stalkSpeed = 1.2f;
         public float chaseSpeed = 5f;
+        public float catchDistance = 1.2f;
 
         [Header("Chase")]
         [Tooltip("Chansen att den jagar när den ser dig. 0.5 = 50 %.")]
         [Range(0f, 1f)]
         public float chaseChance = 0.5f;
-        public float minChaseTime = 5f;
-        public float maxChaseTime = 5f;
+        public float minChaseTime = 25f;
+        public float maxChaseTime = 35f;
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
@@ -46,6 +52,7 @@ namespace Gclone
         NextbotBody body;
         Vector3 hideSpot;
         float chaseTimer;
+        float scareTimer;
 
         void Start()
         {
@@ -67,6 +74,9 @@ namespace Gclone
                     break;
                 case NextbotState.Chase:
                     UpdateChase();
+                    break;
+                case NextbotState.Fangad:
+                    UpdateFangad();
                     break;
             }
         }
@@ -141,6 +151,30 @@ namespace Gclone
             {
                 StartGomDig();
             }
+            if (body.DistanceToPlayer<=catchDistance)
+            {
+                StartFangad();
+            }
+        }
+
+        void StartFangad()
+        {
+            state = NextbotState.Fangad;
+            body.Stop();
+            scareTimer = 1;
+            body.ShowJumpscare();
+        }
+
+        void UpdateFangad()
+        {
+            scareTimer -= Time.deltaTime;
+            if (scareTimer <=0)
+            {
+                body.HideJumpscare();
+                body.RespawnPlayer();
+                StartGomDig();
+            }
+
         }
     }
 }

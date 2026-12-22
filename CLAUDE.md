@@ -58,8 +58,11 @@ Målet är att **hitta en nyckel** som öppnar en **dörr**, och går man igenom
   tagit spelaren efter 25–35 sekunder går den tillbaka till GÖM DIG.
 - **Fångad**: en jumpscare (först en bild, läskigare senare), sedan börjar man om från start.
 
-**Plan, en bit i taget:** ✅ nextbot → fångad/jumpscare → hemsökt hus → nyckel → låst dörr
+**Plan, en bit i taget:** ✅ nextbot → ✅ fångad/jumpscare → hemsökt hus → nyckel → låst dörr
 och vinst → robotkänsla och läskighet (ljud, bild till nextboten).
+
+Jumpscaren använder just nu ett tillfälligt foto på hans hund (`Assets/_Game/bilder/`). Han
+vill byta till något läskigare senare: dra en bild till **Jumpscare Image** på Nextbot Body.
 
 **Han skriver själv** STALK, CHASE och liknande spellogik med hjälp och ledtrådar. Claude bygger
 verktygen och grunden (som `NextbotBody`). Ge ledtrådar i stället för färdig kod när han skriver.
@@ -85,12 +88,14 @@ Assets/_Game/                 Allt vi gör själva
       NextbotBrain.cs         Hjärnan: tillståndsmaskinen (HANS kod)
       NextbotBody.cs          Kroppen: verktyg (gå, se spelaren, gömställe, färg)
       NavMeshBakeOnStart.cs   Bygger vägkartan (NavMesh) när banan startar
+      JumpscareScreen.cs      Bild framför kameran (pixelansikte om ingen bild är vald)
     Editor/                   Verktyg i Unity-menyn "gclone"
       ProjectSetup.cs         gclone → Ställ in projektet för Quest
       TestLevelBuilder.cs     gclone → Bygg spelare och testbana
   Scenes/TestBana.unity       Testbanan
   Prefabs/Spelare.prefab      Spelaren (kamera, händer, rörelse)
   Materials/                  Färger och fysikmaterial (t.ex. Is)
+  bilder/                     Bilder (t.ex. jumpscare-bilden)
 Assets/ThirdParty/GorillaLocomotion/   Rörelsesystemet (MIT)
 ```
 
@@ -117,6 +122,12 @@ Assets/ThirdParty/GorillaLocomotion/   Rörelsesystemet (MIT)
 - **Testbanan har nu handjusterade värden** (t.ex. nextbotens chase-fart). Kör inte
   "Bygg spelare och testbana" utan att fråga och utan att ändringarna finns i TestLevelBuilder.
 - Nextboten behöver paketet `com.unity.ai.navigation` och modulen `com.unity.modules.ai`.
+- **Ändra inte hans filer medan han har dem öppna i Visual Studio.** Då frågar VS om den ska
+  skriva över, och svarar han "Ja" försvinner dina ändringar (har hänt). Vänta tills han är klar,
+  eller säg till innan och be honom svara "Ja" på frågan om att ladda om filen.
+- **Bilder från mobilen har ofta GPS-position i EXIF-datan.** Kolla och rensa innan de committas
+  (System.Drawing i PowerShell: vrid enligt orientering, rita om till ny Bitmap, spara). Förminska
+  också, eftersom mobilfoton är onödigt stora för spelet.
 - Om VR inte startar (bara rummet syns i headsetet): kolla att Quest Link är igång i headsetet och
   att registret `HKLM\SOFTWARE\Khronos\OpenXR\1\ActiveRuntime` pekar på
   `C:\Program Files\Meta Horizon\Support\oculus-runtime\oculus_openxr_64.json`.

@@ -33,8 +33,14 @@ namespace Gclone
         [Tooltip("Bilden/plattan som byter färg.")]
         public Renderer look;
 
+        [Header("Fångad")]
+        [Tooltip("Bilden som visas vid jumpscare. Tom = ett enkelt pixelansikte.")]
+        public Texture jumpscareImage;
+
         NavMeshAgent agent;
         Transform player;
+        JumpscareScreen jumpscare;
+        Vector3 spawnPosition;
 
         // ------------------------------------------------------------
         // Verktyg för hjärnan
@@ -100,6 +106,25 @@ namespace Gclone
             return best;
         }
 
+        /// <summary>Visa jumpscare-bilden över hela synfältet.</summary>
+        public void ShowJumpscare()
+        {
+            if (jumpscare == null) jumpscare = JumpscareScreen.Create(player, jumpscareImage);
+            jumpscare.Show();
+        }
+
+        /// <summary>Ta bort jumpscare-bilden.</summary>
+        public void HideJumpscare()
+        {
+            if (jumpscare != null) jumpscare.Hide();
+        }
+
+        /// <summary>Flytta spelaren tillbaka till där hen startade banan.</summary>
+        public void RespawnPlayer()
+        {
+            GorillaLocomotion.Player.Instance.TeleportTo(spawnPosition);
+        }
+
         /// <summary>Byt färg, så att man ser vilket tillstånd nextboten är i.</summary>
         public void SetColor(Color color)
         {
@@ -121,6 +146,7 @@ namespace Gclone
         void Start()
         {
             player = GorillaLocomotion.Player.Instance.headCollider.transform;
+            spawnPosition = GorillaLocomotion.Player.Instance.transform.position;
 
             // Vägkartan (NavMesh) byggs när banan startar, så agenten slås på först nu
             agent.enabled = true;
