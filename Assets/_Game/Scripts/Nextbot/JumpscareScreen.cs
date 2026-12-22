@@ -15,15 +15,14 @@ namespace Gclone
             root.transform.SetParent(camera, false);
             root.transform.localPosition = new Vector3(0f, 0f, 0.08f); // 8 cm framför ögonen
 
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "Bild";
-            Destroy(quad.GetComponent<Collider>());
-            quad.transform.SetParent(root.transform, false);
-            quad.transform.localScale = new Vector3(0.6f, 0.6f, 1f); // större än synfältet
+            // Bak: svart platta, större än synfältet, så att banan inte syns runt kanterna
+            var background = CreateQuad("Bakgrund", root.transform, 0.6f, 0f);
+            background.material = new Material(Shader.Find("Unlit/Color")) { color = Color.black };
 
-            var renderer = quad.GetComponent<MeshRenderer>();
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.material = new Material(Shader.Find("Unlit/Texture"))
+            // Fram: bilden, lagom stor för att hela bilden ska synas.
+            // Synfältet är ungefär 0.23 m brett på 8 cm avstånd, så 0.2 får plats.
+            var picture = CreateQuad("Bild", root.transform, 0.2f, -0.001f);
+            picture.material = new Material(Shader.Find("Unlit/Texture"))
             {
                 mainTexture = image != null ? image : MakeScaryFace(),
             };
@@ -31,6 +30,19 @@ namespace Gclone
             var screen = root.AddComponent<JumpscareScreen>();
             root.SetActive(false);
             return screen;
+        }
+
+        static MeshRenderer CreateQuad(string name, Transform parent, float size, float z)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = name;
+            Destroy(quad.GetComponent<Collider>());
+            quad.transform.SetParent(parent, false);
+            quad.transform.localPosition = new Vector3(0f, 0f, z);
+            quad.transform.localScale = new Vector3(size, size, 1f);
+            var renderer = quad.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return renderer;
         }
 
         public void Show() => gameObject.SetActive(true);
