@@ -47,7 +47,22 @@ och får användas. Men spelet ska vara **eget**: kopiera aldrig Gorilla Tags na
 banor, grafik eller ljud. Det är både lagligt viktigt och roligare att hitta på eget.
 
 ### Spelidé
-_(Fylls i när den är bestämd.)_
+Man är en **robot som utforskar ett hemsökt hus**. En **nextbot** jagar en genom huset.
+Målet är att **hitta en nyckel** som öppnar en **dörr**, och går man igenom dörren vinner man.
+
+**Nextbotens beteende** (hans design, en tillståndsmaskin i `NextbotBrain.cs`):
+- **GÖM DIG** (blå): springer till ett slumpat ställe utom spelarens synhåll.
+- **STALK** (grön): rör sig långsamt mot spelaren.
+- När den **ser** spelaren: antingen **CHASE** (röd) eller tillbaka till GÖM DIG (chans `chaseChance`).
+- **CHASE**: jagar nästan lika snabbt som spelaren (fart 5, testad fram i VR). Har den inte
+  tagit spelaren efter 25–35 sekunder går den tillbaka till GÖM DIG.
+- **Fångad**: en jumpscare (först en bild, läskigare senare), sedan börjar man om från start.
+
+**Plan, en bit i taget:** ✅ nextbot → fångad/jumpscare → hemsökt hus → nyckel → låst dörr
+och vinst → robotkänsla och läskighet (ljud, bild till nextboten).
+
+**Han skriver själv** STALK, CHASE och liknande spellogik med hjälp och ledtrådar. Claude bygger
+verktygen och grunden (som `NextbotBody`). Ge ledtrådar i stället för färdig kod när han skriver.
 
 ## Teknik
 
@@ -65,6 +80,11 @@ Assets/_Game/                 Allt vi gör själva
   Scripts/                    Spelkod (namespace Gclone)
     GravitySettings.cs        Gravitation per bana (reglage i Inspector)
     TrackingOriginFloor.cs    Headset-tracking från golvet
+    RestartButton.cs          X på vänster kontroll / R = starta om banan (installeras automatiskt)
+    Nextbot/
+      NextbotBrain.cs         Hjärnan: tillståndsmaskinen (HANS kod)
+      NextbotBody.cs          Kroppen: verktyg (gå, se spelaren, gömställe, färg)
+      NavMeshBakeOnStart.cs   Bygger vägkartan (NavMesh) när banan startar
     Editor/                   Verktyg i Unity-menyn "gclone"
       ProjectSetup.cs         gclone → Ställ in projektet för Quest
       TestLevelBuilder.cs     gclone → Bygg spelare och testbana
@@ -88,6 +108,15 @@ Assets/ThirdParty/GorillaLocomotion/   Rörelsesystemet (MIT)
   Unity (så kompileras koden) och använda menyerna, läs sedan
   `%LOCALAPPDATA%\Unity\Editor\Editor.log` för att se fel.
 - Menyerna kan inte köras under Play, så de är gråa då.
+- **Kodändringar kräver omstart av Play.** Ändras koden under Play laddas den om mitt i spelet,
+  men `Start()` körs inte igen. Det har förvirrat förut. Påminn: Spara → Stoppa Play →
+  klicka i Unity → vänta på snurran → Play. Kolla filens sparatid mot loggen om han säger
+  att en ändring "inte funkar".
+- **Värden i Inspector vinner över koden.** Ett objekt som redan finns i banan har egna sparade
+  värden. Ändra både standardvärdet i koden och värdet i banan (Inspector utanför Play + Ctrl+S).
+- **Testbanan har nu handjusterade värden** (t.ex. nextbotens chase-fart). Kör inte
+  "Bygg spelare och testbana" utan att fråga och utan att ändringarna finns i TestLevelBuilder.
+- Nextboten behöver paketet `com.unity.ai.navigation` och modulen `com.unity.modules.ai`.
 - Om VR inte startar (bara rummet syns i headsetet): kolla att Quest Link är igång i headsetet och
   att registret `HKLM\SOFTWARE\Khronos\OpenXR\1\ActiveRuntime` pekar på
   `C:\Program Files\Meta Horizon\Support\oculus-runtime\oculus_openxr_64.json`.
