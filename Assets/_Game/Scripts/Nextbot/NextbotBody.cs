@@ -1,0 +1,139 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Gclone
+{
+    /// <summary>
+    /// KROPPEN – verktygen som hjärnan (NextbotBrain) använder.
+    /// Den här filen bestämmer INTE vad nextboten ska göra, bara HUR den gör saker:
+    /// gå någonstans, se spelaren, hitta gömställen och vända sig mot spelaren.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent))]
+    [DefaultExecutionOrder(-50)] // Kroppen startar FÖRE hjärnan, så att verktygen är redo när hjärnan börjar
+    public class NextbotBody : MonoBehaviour
+    {
+        [Header("Syn")]
+        [Tooltip("Hur långt nextboten kan se, i meter.")]
+        public float sightDistance = 15f;
+
+        [Tooltip("Höjden nextboten tittar från.")]
+        public float eyeHeight = 1f;
+
+        [Tooltip("Vilka lager som räknas som väggar (skymmer sikten).")]
+        public LayerMask wallLayers;
+
+        [Header("Gömställen")]
+        [Tooltip("Hur långt bort nextboten letar efter gömställen.")]
+        public float hideSearchRadius = 25f;
+
+        [Tooltip("Gömstället måste vara minst så här långt från spelaren.")]
+        public float minHideDistanceFromPlayer = 8f;
+
+        [Header("Utseende")]
+        [Tooltip("Bilden/plattan som byter färg.")]
+        public Renderer look;
+
+        NavMeshAgent agent;
+        Transform player;
+
+        // ------------------------------------------------------------
+        // Verktyg för hjärnan
+        // ------------------------------------------------------------
+
+        /// <summary>Var spelaren är just nu.</summary>
+        public Vector3 PlayerPosition => player.position;
+
+        /// <summary>Hur långt det är till spelaren, i meter.</summary>
+        public float DistanceToPlayer => Vector3.Distance(Eye, player.position);
+
+        /// <summary>Gå mot en plats med en viss fart (meter per sekund).</summary>
+        public void GoTo(Vector3 target, float speed)
+        {
+            agent.speed = speed;
+            agent.SetDestination(target);
+        }
+
+        /// <summary>Stå still.</summary>
+        public void Stop()
+        {
+            agent.ResetPath();
+        }
+
+        /// <summary>Är nextboten framme där den skulle gå?</summary>
+        public bool HasArrived()
+        {
+            return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f;
+        }
+
+        /// <summary>Kan nextboten se spelaren? (Tillräckligt nära och ingen vägg emellan.)</summary>
+        public bool CanSeePlayer()
+        {
+            if (DistanceToPlayer > sightDistance) return false;
+            return !Physics.Linecast(Eye, player.position, wallLayers);
+        }
+
+        /// <summary>Hitta en plats som spelaren inte kan se.</summary>
+        public Vector3 FindHiddenSpot()
+        {
+            Vector3 best = transform.position;
+            float bestDistance = 0f;
+
+            for (int i = 0; i < 40; i++)
+            {
+                Vector3 random = transform.position + Random.insideUnitSphere * hideSearchRadius;
+                if (!NavMesh.SamplePosition(random, out NavMeshHit hit, 2f, NavMesh.AllAreas)) continue;
+
+                Vector3 spot = hit.position;
+                float distance = Vector3.Distance(spot, player.position);
+                bool hidden = Physics.Linecast(player.position, spot + Vector3.up * eyeHeight, wallLayers);
+
+                if (hidden && distance >= minHideDistanceFromPlayer) return spot;
+
+                // Hittar vi inget perfekt ställe tar vi det som ligger längst bort
+                if (distance > bestDistance)
+                {
+                    best = spot;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>Byt färg, så att man ser vilket tillstånd nextboten är i.</summary>
+        public void SetColor(Color color)
+        {
+            if (look != null) look.material.color = color;
+        }
+
+        // ------------------------------------------------------------
+        // Det som sköts automatiskt
+        // ------------------------------------------------------------
+
+        Vector3 Eye => transform.position + Vector3.up * eyeHeight;
+
+        void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            agent.updateRotation = false; // vi vänder oss själva mot spelaren
+        }
+
+        void Start()
+        {
+            player = GorillaLocomotion.Player.Instance.headCollider.transform;
+
+            // Vägkartan (NavMesh) byggs när banan startar, så agenten slås på först nu
+            agent.enabled = true;
+            agent.Warp(transform.position);
+        }
+
+        void LateUpdate()
+        {
+            // Nextbots tittar alltid på spelaren
+            Vector3 toPlayer = player.position - transform.position;
+            toPlayer.y = 0f;
+            if (toPlayer.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.LookRotation(toPlayer);
+        }
+    }
+}

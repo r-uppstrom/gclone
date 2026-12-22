@@ -1,6 +1,8 @@
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.XR;
 using UnityEngine.Rendering;
@@ -202,12 +204,74 @@ namespace Gclone.EditorTools
             MakeIce(iceSlide, icePhysics);
             Block("Rutschkana topp", level, new Vector3(14, 1.25f, 3), new Vector3(3, 2.5f, 2.5f), wood);
 
+            // Väggar som nextboten kan gömma sig bakom
+            Block("Gömvägg 1", level, new Vector3(-12, 1.5f, 10), new Vector3(1, 3, 6), stone);
+            Block("Gömvägg 2", level, new Vector3(-14, 1.5f, -12), new Vector3(6, 3, 1), stone);
+            Block("Gömvägg 3", level, new Vector3(6, 1.5f, 13), new Vector3(6, 3, 1), stone);
+            Block("Gömvägg 4", level, new Vector3(-3, 1.5f, -14), new Vector3(1, 3, 6), stone);
+            Block("Gömvägg 5", level, new Vector3(3, 1.5f, -4), new Vector3(4, 3, 1), stone);
+
+            // Vägkarta (NavMesh) för nextboten – byggs när banan startar
+            var surface = level.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.layerMask = 1 << ProjectSetup.GroundLayer;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            level.gameObject.AddComponent<Gclone.NavMeshBakeOnStart>();
+
+            // Nextboten
+            BuildNextbot(new Vector3(-15, 0, 15));
+
             // Spelaren
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
             player.transform.position = new Vector3(0, 0.1f, 0);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        static void BuildNextbot(Vector3 position)
+        {
+            var bot = new GameObject("Nextbot");
+            bot.transform.position = position;
+
+            var agent = bot.AddComponent<NavMeshAgent>();
+            agent.radius = 0.5f;
+            agent.height = 2f;
+            agent.acceleration = 30f;
+            agent.angularSpeed = 720f;
+            agent.stoppingDistance = 0.3f;
+            agent.enabled = false; // slås på i NextbotBody.Start, efter att vägkartan byggts
+
+            // Platta som "ansikte" tills den får en riktig bild
+            var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            face.name = "Ansikte";
+            Object.DestroyImmediate(face.GetComponent<Collider>());
+            face.transform.SetParent(bot.transform, false);
+            face.transform.localPosition = new Vector3(0, 1f, 0);
+            face.transform.localRotation = Quaternion.Euler(0, 180f, 0); // framsidan mot spelaren
+            face.transform.localScale = new Vector3(1.6f, 1.6f, 1f);
+            var faceRenderer = face.GetComponent<MeshRenderer>();
+            faceRenderer.sharedMaterial = GetUnlitMaterial("Nextbot", Color.red);
+            faceRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            var body = bot.AddComponent<Gclone.NextbotBody>();
+            body.wallLayers = 1 << ProjectSetup.GroundLayer;
+            body.look = faceRenderer;
+            bot.AddComponent<Gclone.NextbotBrain>();
+        }
+
+        static Material GetUnlitMaterial(string name, Color color)
+        {
+            string path = $"{MaterialFolder}/{name}.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Unlit/Color"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            mat.color = color;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         static Transform Block(string name, Transform parent, Vector3 position, Vector3 size, Material mat)
