@@ -126,5 +126,62 @@ namespace Gclone.EditorTools
                            "Lägg till en Box Collider på dem (Add Component → Box Collider).";
             EditorUtility.DisplayDialog("gclone", message, "OK");
         }
+
+        [MenuItem("gclone/Lägg till trappor i stora rummet", true)]
+        static bool CanAddStairs() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        // Två svängda trappor upp till platån i det stora rummet (byggt 22 dec).
+        // Positionerna är mätta från hans hus: rummet går x 8.8–33.9, z 41.6–73.9 och
+        // platåns framkant ligger vid z 62.3 på 12.76 m höjd.
+        [MenuItem("gclone/Lägg till trappor i stora rummet")]
+        public static void AddStairs()
+        {
+            var house = SceneManager.GetActiveScene().GetRootGameObjects().FirstOrDefault(g => g.name == HouseRootName);
+            if (house == null)
+            {
+                EditorUtility.DisplayDialog("gclone", "Hittar inget objekt som heter \"Hus\" i banan.", "OK");
+                return;
+            }
+            if (house.transform.Find("Trappa vänster") != null || house.transform.Find("Trappa höger") != null)
+            {
+                EditorUtility.DisplayDialog("gclone", "Trapporna finns redan. Ändra dem på komponenten Trappa i stället.", "OK");
+                return;
+            }
+
+            var wood = TestLevelBuilder.GetMaterial("Mörkt trä", new Color(0.22f, 0.14f, 0.09f));
+            const float startZ = 42.5f;
+            const float topZ = 62.33f;
+            const float height = 12.76f;
+
+            // Börjar närmare mitten, svänger ut mot väggarna och går sedan rakt upp längs dem:
+            //   |   |
+            //   \   /
+            var left = MakeStairs("Trappa vänster", house.transform, new Vector3(15.4f, 0f, startZ), topZ - startZ, height, -5f, wood);
+            MakeStairs("Trappa höger", house.transform, new Vector3(27.2f, 0f, startZ), topZ - startZ, height, 5f, wood);
+
+            EditorSceneManager.MarkSceneDirty(house.scene);
+            Selection.activeGameObject = left;
+            Debug.Log("[gclone] Två trappor är tillagda i stora rummet. Glöm inte Ctrl+S.");
+        }
+
+        static GameObject MakeStairs(string name, Transform house, Vector3 worldStart, float length, float height, float curve, Material material)
+        {
+            var go = new GameObject(name);
+            Undo.RegisterCreatedObjectUndo(go, "Lägg till trappor");
+            go.layer = ProjectSetup.GroundLayer;
+            go.transform.SetParent(house, false);
+            go.transform.position = worldStart;
+            go.transform.rotation = Quaternion.identity; // uppför trappan = norrut
+
+            var stairs = go.AddComponent<Gclone.Trappa>();
+            stairs.length = length;
+            stairs.height = height;
+            stairs.curve = curve;
+            stairs.bend = 0f;
+            stairs.curveEnd = 0.4f;
+            stairs.material = material;
+            stairs.Build();
+            return go;
+        }
     }
 }
