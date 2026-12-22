@@ -2924,6 +2924,7 @@ MonoBehaviour:
   hideSpeed: 7
   stalkSpeed: 1.2
   chaseSpeed: 5
+  catchDistance: 1.2
   chaseChance: 0.5
   minChaseTime: 25
   maxChaseTime: 35
@@ -2948,6 +2949,7 @@ MonoBehaviour:
   hideSearchRadius: 25
   minHideDistanceFromPlayer: 8
   look: {fileID: 34614320}
+  jumpscareImage: {fileID: 2800000, guid: d36d4e57ca7224a40b5ef4f3a2daad18, type: 3}
 --- !u!195 &1714217838
 NavMeshAgent:
   m_ObjectHideFlags: 0
