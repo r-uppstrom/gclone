@@ -58,7 +58,7 @@ Målet är att **hitta en nyckel** som öppnar en **dörr**, och går man igenom
   tagit spelaren efter 25–35 sekunder går den tillbaka till GÖM DIG.
 - **Fångad**: en jumpscare (först en bild, läskigare senare), sedan börjar man om från start.
 
-**Plan, en bit i taget:** ✅ nextbot → ✅ fångad/jumpscare → hemsökt hus → nyckel → låst dörr
+**Plan, en bit i taget:** ✅ nextbot → ✅ fångad/jumpscare → hemsökt hus (✅ våning 1, våning 2 kvar) → nyckel → låst dörr
 och vinst → robotkänsla och läskighet (ljud, bild till nextboten).
 
 Jumpscaren använder just nu ett tillfälligt foto på hans hund (`Assets/_Game/bilder/`). Han
@@ -82,6 +82,7 @@ verktygen och grunden (som `NextbotBody`). Ge ledtrådar i stället för färdig
 Assets/_Game/                 Allt vi gör själva
   Scripts/                    Spelkod (namespace Gclone)
     GravitySettings.cs        Gravitation per bana (reglage i Inspector)
+    Trappa.cs                 Svängd trappa av lådor (knappen "Bygg om trappan" i Inspector)
     TrackingOriginFloor.cs    Headset-tracking från golvet
     RestartButton.cs          X på vänster kontroll / R = starta om banan (installeras automatiskt)
     Nextbot/
@@ -92,7 +93,11 @@ Assets/_Game/                 Allt vi gör själva
     Editor/                   Verktyg i Unity-menyn "gclone"
       ProjectSetup.cs         gclone → Ställ in projektet för Quest
       TestLevelBuilder.cs     gclone → Bygg spelare och testbana
+      HouseLevelBuilder.cs    gclone → Skapa hemsökt hus / Gör huset klätterbart / Lägg till trappor
+      FloorOneBuilder.cs      gclone → Bygg resten av våning 1 / Justera våning 1 (engångsverktyg)
+      TrappaEditor.cs         Knappen "Bygg om trappan"
   Scenes/TestBana.unity       Testbanan
+  Scenes/HemsoktHus.unity     Det hemsökta huset (HANS bana, byggd för hand och med verktyg)
   Prefabs/Spelare.prefab      Spelaren (kamera, händer, rörelse)
   Materials/                  Färger och fysikmaterial (t.ex. Is)
   bilder/                     Bilder (t.ex. jumpscare-bilden)
@@ -119,6 +124,16 @@ Assets/ThirdParty/GorillaLocomotion/   Rörelsesystemet (MIT)
   att en ändring "inte funkar".
 - **Värden i Inspector vinner över koden.** Ett objekt som redan finns i banan har egna sparade
   värden. Ändra både standardvärdet i koden och värdet i banan (Inspector utanför Play + Ctrl+S).
+- **Huset (HemsoktHus) bygger han själv för hand.** Han ritar på papper först. Allt ska ligga under
+  objektet `Hus`, som är **olikformigt förstorat** (ca 1.39, 0.98, 1.32), så Scale i Inspector är
+  inte meter. Nya verktyg lägger sina delar i ett barnobjekt med omvänd skala så att måtten blir
+  meter. Läs scenfilen och räkna ut världskoordinater innan du bygger något. Bygg aldrig om det han
+  har ändrat; gör hellre ett verktyg som justerar det som finns.
+- **Husets mått (hans stil):** korridorer ca 5 m breda och 5.16 m höga, rum 6.3 m höga, väggar
+  0.4 m tjocka, dörrar 2.5 m breda och 3.55 m höga. Nextboten (2 m hög, radie 0.5) behöver
+  dörrar minst 1.2 m breda och 2.26 m höga, och trappsteg högst 0.75 m.
+- **Ett barnobjekt som flyttats av misstag** (t.ex. nextbotens `Ansikte`) kan få det att se ut som
+  att saker går genom väggar. Kolla barnens Position när något ser konstigt ut.
 - **Testbanan har nu handjusterade värden** (t.ex. nextbotens chase-fart). Kör inte
   "Bygg spelare och testbana" utan att fråga och utan att ändringarna finns i TestLevelBuilder.
 - Nextboten behöver paketet `com.unity.ai.navigation` och modulen `com.unity.modules.ai`.
