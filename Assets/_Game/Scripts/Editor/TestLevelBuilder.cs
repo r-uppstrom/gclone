@@ -17,7 +17,7 @@ namespace Gclone.EditorTools
     /// </summary>
     public static class TestLevelBuilder
     {
-        const string PrefabPath = "Assets/_Game/Prefabs/Spelare.prefab";
+        internal const string PrefabPath = "Assets/_Game/Prefabs/Spelare.prefab";
         const string ScenePath = "Assets/_Game/Scenes/TestBana.unity";
         const string MaterialFolder = "Assets/_Game/Materials";
 
@@ -229,7 +229,7 @@ namespace Gclone.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
-        static void BuildNextbot(Vector3 position)
+        internal static GameObject BuildNextbot(Vector3 position)
         {
             var bot = new GameObject("Nextbot");
             bot.transform.position = position;
@@ -258,6 +258,7 @@ namespace Gclone.EditorTools
             body.wallLayers = 1 << ProjectSetup.GroundLayer;
             body.look = faceRenderer;
             bot.AddComponent<Gclone.NextbotBrain>();
+            return bot;
         }
 
         static Material GetUnlitMaterial(string name, Color color)
@@ -274,7 +275,7 @@ namespace Gclone.EditorTools
             return mat;
         }
 
-        static Transform Block(string name, Transform parent, Vector3 position, Vector3 size, Material mat)
+        internal static Transform Block(string name, Transform parent, Vector3 position, Vector3 size, Material mat)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -310,7 +311,7 @@ namespace Gclone.EditorTools
             return mat;
         }
 
-        static Material GetMaterial(string name, Color color)
+        internal static Material GetMaterial(string name, Color color)
         {
             string path = $"{MaterialFolder}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);

@@ -41,6 +41,8 @@ namespace Gclone
         Transform player;
         JumpscareScreen jumpscare;
         Vector3 spawnPosition;
+        Vector3 lastTarget = Vector3.positiveInfinity;
+        NavMeshPath reachPath;
 
         // ------------------------------------------------------------
         // Verktyg för hjärnan
@@ -56,7 +58,17 @@ namespace Gclone
         public void GoTo(Vector3 target, float speed)
         {
             agent.speed = speed;
-            agent.SetDestination(target);
+
+            // Räkna bara ut en ny väg om målet har flyttat sig en bit. Hjärnan anropar GoTo
+            // varje frame, och i ett stort hus hinner vägen inte räknas klart på en frame.
+            // Börjar vi om varje gång blir den aldrig klar och nextboten fastnar.
+            bool targetMoved = (target - lastTarget).sqrMagnitude > 0.3f * 0.3f;
+            bool noPath = !agent.hasPath && !agent.pathPending;
+            if (targetMoved || noPath)
+            {
+                agent.SetDestination(target);
+                lastTarget = target;
+            }
         }
 
         /// <summary>Stå still.</summary>
@@ -68,7 +80,12 @@ namespace Gclone
         /// <summary>Är nextboten framme där den skulle gå?</summary>
         public bool HasArrived()
         {
-            return !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f;
+            if (agent.pathPending) return false;
+
+            // Finns det ingen väg alls dit räknas det som framme, annars väntar den för evigt
+            if (agent.pathStatus == NavMeshPathStatus.PathInvalid) return true;
+
+            return agent.remainingDistance <= agent.stoppingDistance + 0.2f;
         }
 
         /// <summary>Kan nextboten se spelaren? (Tillräckligt nära och ingen vägg emellan.)</summary>
@@ -90,6 +107,10 @@ namespace Gclone
                 if (!NavMesh.SamplePosition(random, out NavMeshHit hit, 2f, NavMesh.AllAreas)) continue;
 
                 Vector3 spot = hit.position;
+
+                // Hoppa över ställen nextboten inte kan gå till (t.ex. ett rum utan dörr)
+                if (!agent.CalculatePath(spot, reachPath) || reachPath.status != NavMeshPathStatus.PathComplete) continue;
+
                 float distance = Vector3.Distance(spot, player.position);
                 bool hidden = Physics.Linecast(player.position, spot + Vector3.up * eyeHeight, wallLayers);
 
@@ -141,6 +162,7 @@ namespace Gclone
         {
             agent = GetComponent<NavMeshAgent>();
             agent.updateRotation = false; // vi vänder oss själva mot spelaren
+            reachPath = new NavMeshPath();
         }
 
         void Start()
