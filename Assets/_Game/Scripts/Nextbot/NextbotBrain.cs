@@ -25,6 +25,10 @@ namespace Gclone
     ///   body.PlayerPosition       var spelaren är
     ///   body.FindHiddenSpot()     hitta en plats spelaren inte ser
     ///   body.SetColor(färg)       byt färg, t.ex. Color.red
+    ///   body.DistanceToPlayer     hur långt det är till spelaren, i meter
+    ///   body.ShowJumpscare()      visa jumpscare-bilden
+    ///   body.HideJumpscare()      ta bort jumpscare-bilden
+    ///   body.RespawnPlayer()      flytta spelaren tillbaka till start
     /// </summary>
     [RequireComponent(typeof(NextbotBody))]
     public class NextbotBrain : MonoBehaviour
