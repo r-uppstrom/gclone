@@ -15,3 +15,5 @@ Alla ändringar i Player.cs är märkta med `gclone:` i koden.
   trycka rakt ut från ytan, inte greppa längs den, och kroppen behåller sin
   glidfart (originalet nollställde farten vid varje handkontakt, så isen
   kändes som vanlig mark). Se `ApplySurfaceGrip`.
+- `TeleportTo(position)`: flyttar spelaren och nollställer fart och handminne
+  (används vid respawn).

@@ -421,6 +421,24 @@
             }
         }
 
+        // gclone: flytta spelaren direkt till en plats och nollställ fart och handminne,
+        // annars kan man slungas iväg efter teleporten.
+        public void TeleportTo(Vector3 position)
+        {
+            Vector3 offset = position - transform.position;
+            transform.position = position;
+            playerRigidBody.position = position;
+            playerRigidBody.velocity = Vector3.zero;
+
+            lastHeadPosition += offset;
+            leftHandFollower.position = CurrentLeftHandPosition();
+            rightHandFollower.position = CurrentRightHandPosition();
+            wasLeftHandTouching = false;
+            wasRightHandTouching = false;
+            denormalizedVelocityAverage = Vector3.zero;
+            InitializeValues();
+        }
+
         private void StoreVelocities()
         {
             velocityIndex = (velocityIndex + 1) % velocityHistorySize;
