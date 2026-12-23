@@ -58,11 +58,16 @@ Målet är att **hitta en nyckel** som öppnar en **dörr**, och går man igenom
   tagit spelaren efter 25–35 sekunder går den tillbaka till GÖM DIG.
 - **Fångad**: en jumpscare (först en bild, läskigare senare), sedan börjar man om från start.
 
-**Plan, en bit i taget:** ✅ nextbot → ✅ fångad/jumpscare → hemsökt hus (✅ våning 1, våning 2 kvar) → nyckel → låst dörr
-och vinst → robotkänsla och läskighet (ljud, bild till nextboten).
+**Plan, en bit i taget:** ✅ nextbot → ✅ fångad/jumpscare → ✅ hemsökt hus (två våningar) → ✅ nyckel → ✅ låst dörr
+och vinst → läskig nextbot (svart rökmoln med ett öga, en bild som alltid tittar på en) → robotkänsla och läskighet (ljud, bild till nextboten).
 
 Jumpscaren använder just nu ett tillfälligt foto på hans hund (`Assets/_Game/bilder/`). Han
 vill byta till något läskigare senare: dra en bild till **Jumpscare Image** på Nextbot Body.
+
+**Nyckel och vinst:** nyckeln dyker upp på en slumpad `Nyckelplats`, greppas med grip-knappen och
+ramlar ner om man släpper eller blir fångad. Bär man nyckeln är nextboten argare (70 % chans att
+jaga, 5 s längre jakt). Rör man vinstdörrens lås med nyckeln vrids den om och dörren svänger upp;
+går man ut genom dörren visas YOU WIN!.
 
 **Han skriver själv** STALK, CHASE och liknande spellogik med hjälp och ledtrådar. Claude bygger
 verktygen och grunden (som `NextbotBody`). Ge ledtrådar i stället för färdig kod när han skriver.
@@ -85,6 +90,13 @@ Assets/_Game/                 Allt vi gör själva
     Trappa.cs                 Svängd trappa av lådor (knappen "Bygg om trappan" i Inspector)
     TrackingOriginFloor.cs    Headset-tracking från golvet
     RestartButton.cs          X på vänster kontroll / R = starta om banan (installeras automatiskt)
+    Nyckel/
+      Nyckel.cs               Nyckeln: greppa, släppa, kasta, ramlar ner när man dör
+      Nyckelplats.cs          Ställe där nyckeln kan dyka upp (gul kula i Scene-vyn)
+    Vinst/
+      Vinstdorr.cs            Låst dörr (tillståndsmaskin: låst, vrider, öppnas, öppen)
+      Vinstzon.cs             Trigger utanför dörren: där vinner man
+      VinstSkarm.cs           YOU WIN! i pixelbokstäver framför kameran
     Nextbot/
       NextbotBrain.cs         Hjärnan: tillståndsmaskinen (HANS kod)
       NextbotBody.cs          Kroppen: verktyg (gå, se spelaren, gömställe, färg)
@@ -95,6 +107,8 @@ Assets/_Game/                 Allt vi gör själva
       TestLevelBuilder.cs     gclone → Bygg spelare och testbana
       HouseLevelBuilder.cs    gclone → Skapa hemsökt hus / Gör huset klätterbart / Lägg till trappor
       FloorOneBuilder.cs      gclone → Bygg resten av våning 1 / Justera våning 1 (engångsverktyg)
+      FloorTwoBuilder.cs      gclone → Bygg våning 2 (engångsverktyg)
+      WinDoorBuilder.cs       gclone → Lägg till vinstdörr
       TrappaEditor.cs         Knappen "Bygg om trappan"
   Scenes/TestBana.unity       Testbanan
   Scenes/HemsoktHus.unity     Det hemsökta huset (HANS bana, byggd för hand och med verktyg)
@@ -129,6 +143,10 @@ Assets/ThirdParty/GorillaLocomotion/   Rörelsesystemet (MIT)
   inte meter. Nya verktyg lägger sina delar i ett barnobjekt med omvänd skala så att måtten blir
   meter. Läs scenfilen och räkna ut världskoordinater innan du bygger något. Bygg aldrig om det han
   har ändrat; gör hellre ett verktyg som justerar det som finns.
+- **Våning 2** har golvet på 12.83 m, samma höjd som platån i stora salen. Taggiga sprickor byggs
+  av små lådor (se `FloorTwoBuilder`): en i salens västra vägg och ett schakt ner till rum 2 (2).
+- **Text i VR:** använd inte TextMesh (syns kanske bara i ena ögat med Single Pass Instanced).
+  Rita texten i en textur och visa den på en quad med en Unlit-shader, som `VinstSkarm`.
 - **Husets mått (hans stil):** korridorer ca 5 m breda och 5.16 m höga, rum 6.3 m höga, väggar
   0.4 m tjocka, dörrar 2.5 m breda och 3.55 m höga. Nextboten (2 m hög, radie 0.5) behöver
   dörrar minst 1.2 m breda och 2.26 m höga, och trappsteg högst 0.75 m.
