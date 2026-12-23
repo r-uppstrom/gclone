@@ -164,6 +164,84 @@ namespace Gclone.EditorTools
             Debug.Log("[gclone] Två trappor är tillagda i stora rummet. Glöm inte Ctrl+S.");
         }
 
+        [MenuItem("gclone/Lägg till nyckel", true)]
+        static bool CanAddKey() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        // Nyckeln och tre exempel-nyckelplatser. Han flyttar och lägger till platser själv.
+        [MenuItem("gclone/Lägg till nyckel")]
+        public static void AddKey()
+        {
+            if (Object.FindObjectOfType<Gclone.Nyckel>() != null)
+            {
+                EditorUtility.DisplayDialog("gclone", "Det finns redan en nyckel i banan.", "OK");
+                return;
+            }
+
+            // Guld som lyser lite, så att den syns i mörkret
+            var gold = TestLevelBuilder.GetMaterial("Guld", new Color(1f, 0.78f, 0.2f));
+            gold.EnableKeyword("_EMISSION");
+            gold.SetColor("_EmissionColor", new Color(0.6f, 0.42f, 0.05f));
+            gold.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(gold);
+
+            // Nyckeln ligger INTE under Hus: den ska inte vara klätterbar eller med i vägkartan
+            var key = new GameObject("Nyckel");
+            Undo.RegisterCreatedObjectUndo(key, "Lägg till nyckel");
+            var body = key.AddComponent<Rigidbody>();
+            body.mass = 0.2f;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            var box = key.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0f, 0.04f);
+            box.size = new Vector3(0.1f, 0.03f, 0.3f);
+            key.AddComponent<Gclone.Nyckel>();
+
+            KeyPart(key.transform, "Ring", PrimitiveType.Cylinder, new Vector3(0f, 0f, -0.07f), new Vector3(0.1f, 0.012f, 0.1f), gold);
+            KeyPart(key.transform, "Skaft", PrimitiveType.Cube, new Vector3(0f, 0f, 0.06f), new Vector3(0.025f, 0.025f, 0.2f), gold);
+            KeyPart(key.transform, "Tand 1", PrimitiveType.Cube, new Vector3(0.03f, 0f, 0.13f), new Vector3(0.04f, 0.02f, 0.025f), gold);
+            KeyPart(key.transform, "Tand 2", PrimitiveType.Cube, new Vector3(0.025f, 0f, 0.09f), new Vector3(0.03f, 0.02f, 0.02f), gold);
+
+            // Ett litet sken runt nyckeln (inga skuggor, så att datorn orkar)
+            var glow = new GameObject("Sken").AddComponent<Light>();
+            glow.transform.SetParent(key.transform, false);
+            glow.type = LightType.Point;
+            glow.range = 2.5f;
+            glow.intensity = 1.2f;
+            glow.color = new Color(1f, 0.8f, 0.3f);
+            glow.shadows = LightShadows.None;
+
+            // Tre exempelplatser: stora salen, rummet nere till vänster och rummet uppe till vänster på våning 2
+            var spots = new GameObject("Nyckelplatser");
+            Undo.RegisterCreatedObjectUndo(spots, "Lägg till nyckel");
+            Spot(spots.transform, "Nyckelplats 1 (stora salen)", new Vector3(21.3f, 0.35f, 52f));
+            Spot(spots.transform, "Nyckelplats 2 (rum nere till vänster)", new Vector3(-22f, 0.35f, 10.6f));
+            Spot(spots.transform, "Nyckelplats 3 (våning 2, uppe till vänster)", new Vector3(-2.5f, 13.18f, 80f));
+            key.transform.position = new Vector3(21.3f, 0.35f, 52f);
+
+            EditorSceneManager.MarkSceneDirty(key.scene);
+            Selection.activeGameObject = spots;
+            Debug.Log("[gclone] Nyckeln och tre nyckelplatser är tillagda. Flytta platserna dit du vill och tryck Ctrl+S.");
+        }
+
+        static void KeyPart(Transform parent, string name, PrimitiveType type, Vector3 pos, Vector3 scale, Material mat)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            Object.DestroyImmediate(part.GetComponent<Collider>()); // nyckeln har en egen låda som kolliderar
+            part.transform.SetParent(parent, false);
+            part.transform.localPosition = pos;
+            part.transform.localScale = scale;
+            part.GetComponent<Renderer>().sharedMaterial = mat;
+        }
+
+        static void Spot(Transform parent, string name, Vector3 position)
+        {
+            var spot = new GameObject(name);
+            spot.transform.SetParent(parent, false);
+            spot.transform.position = position;
+            spot.AddComponent<Gclone.Nyckelplats>();
+        }
+
         static GameObject MakeStairs(string name, Transform house, Vector3 worldStart, float length, float height, float curve, Material material)
         {
             var go = new GameObject(name);
