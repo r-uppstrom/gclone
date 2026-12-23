@@ -29,6 +29,7 @@ namespace Gclone
         Transform leftHand, rightHand;
         Transform holdingHand;
         bool waitingAtSpot;  // svävar och snurrar på sin startplats
+        bool insertedInLock; // sitter i vinstdörrens lås
         Vector3 lastHandPosition, handVelocity;
 
         void Awake()
@@ -79,6 +80,8 @@ namespace Gclone
 
         void Update()
         {
+            if (insertedInLock) return; // sitter i låset, dörren sköter resten
+
             if (holdingHand == null)
             {
                 // Försöker någon hand greppa nyckeln?
@@ -123,6 +126,17 @@ namespace Gclone
             transform.SetParent(null, true);
             SetPhysics(true);
             body.velocity = velocity;
+        }
+
+        /// <summary>Sätt in nyckeln i ett lås. Sedan går den inte att ta loss igen.</summary>
+        public void InsertInto(Transform keyhole)
+        {
+            holdingHand = null;
+            insertedInLock = true;
+            SetPhysics(false);
+            transform.SetParent(keyhole, false);
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity; // skaftet pekar in i låset
         }
 
         /// <summary>Anropas när spelaren blir fångad: nyckeln ramlar ner där spelaren var.</summary>
