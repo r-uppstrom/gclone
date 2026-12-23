@@ -24,6 +24,7 @@ namespace Gclone
             {
                 brain.enabled = false;
                 brain.GetComponent<NextbotBody>().Stop();
+                brain.GetComponent<NextbotBody>().StopChaseSound(); // tyst när man har vunnit
             }
         }
     }

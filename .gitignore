@@ -47,3 +47,7 @@ sysinfo.txt
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Ljud med låtar vi inte får dela (finns bara på datorn, se CREDITS.md)
+/Assets/_Game/ljud/jakt.ogg
+/Assets/_Game/ljud/jakt.ogg.meta

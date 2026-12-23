@@ -8,3 +8,9 @@
   **Ursprunglig skapare och licens är okända.** Det går bra i ett eget spel som vi spelar själva.
   Om spelet ska publiceras eller säljas bör bilden bytas mot en egen eller en med känd licens.
 - `Assets/_Game/bilder/rok.png` (rökbollen): genererad av `SmokeMonsterBuilder`.
+
+## Ljud
+- `Assets/_Game/ljud/jakt.ogg` (jaktljudet): egen mix av Thomas Edison som läser en ramsa,
+  en signal från ett gammalt radiotorn och låten "Back There Benjamin" av The Caretaker.
+  **Låten är upphovsrättsskyddad**, så filen ligger bara på datorn och finns i `.gitignore`.
+  Ska göras om till en fri version (utan låten) innan den kan delas.
