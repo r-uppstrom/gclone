@@ -38732,13 +38732,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hideSpeed: 7
   stalkSpeed: 1.2
-  chaseSpeed: 5
+  chaseSpeed: 5.1
   catchDistance: 1.2
   chaseChance: 0.5
   minChaseTime: 25
   maxChaseTime: 35
   keychaseChance: 0.7
   keyExtraChaseTime: 5
+  minFlashTime: 7
+  maxFlashTime: 10
   state: 0
 --- !u!114 &1539889931
 MonoBehaviour:
@@ -38765,6 +38767,10 @@ MonoBehaviour:
   chaseVolume: 1
   chaseSoundDistance: 40
   chaseFadeTime: 1
+  eyeFlashImage: {fileID: 0}
+  eyeFlashSound: {fileID: 8300000, guid: 45bb99ccaa67ce1498a53b6264c0b8f5, type: 3}
+  eyeFlashTime: 0.4
+  eyeFlashVolume: 1
 --- !u!195 &1539889932
 NavMeshAgent:
   m_ObjectHideFlags: 0
