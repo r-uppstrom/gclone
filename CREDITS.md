@@ -14,3 +14,5 @@
   en signal från ett gammalt radiotorn och låten "Back There Benjamin" av The Caretaker.
   **Låten är upphovsrättsskyddad**, så filen ligger bara på datorn och finns i `.gitignore`.
   Ska göras om till en fri version (utan låten) innan den kan delas.
+- `Assets/_Game/ljud/blixt.ogg` (ögonblixten): fritt ljud från en sida med upphovsrättsfria ljud
+  (sidans namn: fyll i). Klippt och förstärkt med ffmpeg.

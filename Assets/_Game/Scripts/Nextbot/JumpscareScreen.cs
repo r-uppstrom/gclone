@@ -13,18 +13,26 @@ namespace Gclone
         {
             var root = new GameObject("Jumpscare");
             root.transform.SetParent(camera, false);
-            root.transform.localPosition = new Vector3(0f, 0f, 0.08f); // 8 cm framför ögonen
+            // En halv meter framför ögonen (som YOU WIN), så att båda ögonen ser bilden likadant
+            root.transform.localPosition = new Vector3(0f, 0f, 0.5f);
 
-            // Bak: svart platta, större än synfältet, så att banan inte syns runt kanterna
-            var background = CreateQuad("Bakgrund", root.transform, 0.6f, 0f);
-            background.material = new Material(Shader.Find("Unlit/Color")) { color = Color.black };
+            // "Gclone/Overlay" ritar ovanpå allt, även väggar som är närmare än 0.5 m.
+            // Bakgrunden ritas först (4002), bilden sedan (4003). Högre än ögonblixten (4000-4001),
+            // så att jumpscaren hamnar överst om båda syns samtidigt.
+            var overlay = Shader.Find("Gclone/Overlay");
+            if (overlay == null) overlay = Shader.Find("Unlit/Texture");
+
+            // Bak: svart platta, mycket större än synfältet, så att banan inte syns runt kanterna
+            var background = CreateQuad("Bakgrund", root.transform, 4f, 0f);
+            background.material = new Material(overlay) { color = Color.black, renderQueue = 4002 };
 
             // Fram: bilden, lagom stor för att hela bilden ska synas.
-            // Synfältet är ungefär 0.23 m brett på 8 cm avstånd, så 0.2 får plats.
-            var picture = CreateQuad("Bild", root.transform, 0.2f, -0.001f);
-            picture.material = new Material(Shader.Find("Unlit/Texture"))
+            // Synfältet är ungefär 1.2 m brett på 0.5 m avstånd, så 1 m får plats.
+            var picture = CreateQuad("Bild", root.transform, 1f, -0.001f);
+            picture.material = new Material(overlay)
             {
                 mainTexture = image != null ? image : MakeScaryFace(),
+                renderQueue = 4003,
             };
 
             var screen = root.AddComponent<JumpscareScreen>();

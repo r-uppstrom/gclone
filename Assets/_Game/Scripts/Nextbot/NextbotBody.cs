@@ -54,11 +54,14 @@ namespace Gclone
         [Tooltip("Bilden som blixtrar framför synen. Tom = samma bild som nextbotens öga.")]
         public Texture eyeFlashImage;
 
+        [Tooltip("Ljudet som spelas vid blixten. Tomt = ett brus som görs med kod.")]
+        public AudioClip eyeFlashSound;
+
         [Tooltip("Hur länge blixten syns, i sekunder.")]
         public float eyeFlashTime = 0.5f;
 
         [Tooltip("Hur högt bruset är (0 = tyst, 1 = fullt).")]
-        [Range(0f, 1f)] public float eyeFlashVolume = 0.6f;
+        [Range(0f, 1f)] public float eyeFlashVolume = 1f;
 
         NavMeshAgent agent;
         Transform player;
@@ -179,7 +182,7 @@ namespace Gclone
         /// <summary>Blixtra nextbotens öga framför synen (eyeFlashTime sekunder) med ett brusljud.</summary>
         public void FlashEye()
         {
-            if (eyeFlash == null) eyeFlash = OgonBlixt.Create(player, EyeFlashTexture());
+            if (eyeFlash == null) eyeFlash = OgonBlixt.Create(player, EyeFlashTexture(), eyeFlashSound);
             eyeFlash.Show(eyeFlashTime, eyeFlashVolume);
         }
 
