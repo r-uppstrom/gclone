@@ -29,6 +29,7 @@ namespace Gclone
     ///   body.ShowJumpscare()      visa jumpscare-bilden
     ///   body.HideJumpscare()      ta bort jumpscare-bilden
     ///   body.RespawnPlayer()      flytta spelaren tillbaka till start
+    ///   body.PlayerHasKey         bär spelaren nyckeln? (true/false)
     /// </summary>
     [RequireComponent(typeof(NextbotBody))]
     public class NextbotBrain : MonoBehaviour
@@ -45,6 +46,8 @@ namespace Gclone
         public float chaseChance = 0.5f;
         public float minChaseTime = 25f;
         public float maxChaseTime = 35f;
+        public float keychaseChance = 0.7f;
+        public float keyExtraChaseTime = 5f;
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
@@ -116,19 +119,38 @@ namespace Gclone
         void UpdateStalk()
         {
             body.GoTo(body.PlayerPosition, stalkSpeed);
-            if (body.CanSeePlayer()) {
+            if (body.CanSeePlayer()) 
+            {
 
-                
-                if(Random.value < chaseChance)
+                if (body.PlayerHasKey)
                 {
-                    StartChase();
-                    
+                    if (Random.value < keychaseChance)
+                    {
+                        StartChase();
+
+                    }
+
+
+                    else
+                        StartGomDig();
+                }
+                
+                
+                else
+                {
+                    if (Random.value < chaseChance)
+                    {
+                        StartChase();
+
+                    }
+
+
+                    else
+                        StartGomDig();
                 }
 
-
-                else
-                    StartGomDig();
             }
+
 
         }
 
@@ -140,7 +162,15 @@ namespace Gclone
         {
             state = NextbotState.Chase;
             body.SetColor(Color.red);
-            chaseTimer = Random.Range(minChaseTime, maxChaseTime);
+            
+            if(body.PlayerHasKey)
+            {
+                chaseTimer = Random.Range(minChaseTime, maxChaseTime)+keyExtraChaseTime;
+            }
+            else
+            {
+                chaseTimer = Random.Range(minChaseTime, maxChaseTime);
+            }
         }
 
         void UpdateChase()

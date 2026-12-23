@@ -143,8 +143,12 @@ namespace Gclone
         /// <summary>Flytta spelaren tillbaka till där hen startade banan.</summary>
         public void RespawnPlayer()
         {
+            Nyckel.DropBecausePlayerDied(); // nyckeln ramlar ner där spelaren dog
             GorillaLocomotion.Player.Instance.TeleportTo(spawnPosition);
         }
+
+        /// <summary>Bär spelaren nyckeln just nu? (true/false)</summary>
+        public bool PlayerHasKey => Nyckel.PlayerHasKey;
 
         /// <summary>Byt färg, så att man ser vilket tillstånd nextboten är i.</summary>
         public void SetColor(Color color)
