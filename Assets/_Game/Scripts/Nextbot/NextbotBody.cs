@@ -50,9 +50,23 @@ namespace Gclone
         [Tooltip("Hur många sekunder jaktljudet tar på sig att tona bort.")]
         public float chaseFadeTime = 1f;
 
+        [Header("Ögonblixt")]
+        [Tooltip("Bilden som blixtrar framför synen. Tom = samma bild som nextbotens öga.")]
+        public Texture eyeFlashImage;
+
+        [Tooltip("Ljudet som spelas vid blixten. Tomt = ett brus som görs med kod.")]
+        public AudioClip eyeFlashSound;
+
+        [Tooltip("Hur länge blixten syns, i sekunder.")]
+        public float eyeFlashTime = 0.5f;
+
+        [Tooltip("Hur högt bruset är (0 = tyst, 1 = fullt).")]
+        [Range(0f, 1f)] public float eyeFlashVolume = 1f;
+
         NavMeshAgent agent;
         Transform player;
         JumpscareScreen jumpscare;
+        OgonBlixt eyeFlash;
         Vector3 spawnPosition;
         Vector3 lastTarget = Vector3.positiveInfinity;
         NavMeshPath reachPath;
@@ -164,6 +178,22 @@ namespace Gclone
 
         /// <summary>Bär spelaren nyckeln just nu? (true/false)</summary>
         public bool PlayerHasKey => Nyckel.PlayerHasKey;
+
+        /// <summary>Blixtra nextbotens öga framför synen (eyeFlashTime sekunder) med ett brusljud.</summary>
+        public void FlashEye()
+        {
+            if (eyeFlash == null) eyeFlash = OgonBlixt.Create(player, EyeFlashTexture(), eyeFlashSound);
+            eyeFlash.Show(eyeFlashTime, eyeFlashVolume);
+        }
+
+        // Ingen bild vald? Då lånar vi bilden från ögat som sitter i röken.
+        Texture EyeFlashTexture()
+        {
+            if (eyeFlashImage != null) return eyeFlashImage;
+            var eye = transform.Find("Öga");
+            if (eye != null && eye.TryGetComponent(out Renderer r)) return r.sharedMaterial.mainTexture;
+            return null;
+        }
 
         /// <summary>Starta jaktljudet (händer inget om det redan spelas).</summary>
         public void PlayChaseSound()
