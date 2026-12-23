@@ -37,12 +37,27 @@ namespace Gclone
         [Tooltip("Bilden som visas vid jumpscare. Tom = ett enkelt pixelansikte.")]
         public Texture jumpscareImage;
 
+        [Header("Ljud")]
+        [Tooltip("Ljudet som spelas när nextboten jagar dig (dra in en ljudfil hit).")]
+        public AudioClip chaseSound;
+
+        [Tooltip("Hur högt jaktljudet är (0 = tyst, 1 = fullt).")]
+        [Range(0f, 1f)] public float chaseVolume = 1f;
+
+        [Tooltip("Hur långt bort man hör jaktljudet, i meter.")]
+        public float chaseSoundDistance = 40f;
+
+        [Tooltip("Hur många sekunder jaktljudet tar på sig att tona bort.")]
+        public float chaseFadeTime = 1f;
+
         NavMeshAgent agent;
         Transform player;
         JumpscareScreen jumpscare;
         Vector3 spawnPosition;
         Vector3 lastTarget = Vector3.positiveInfinity;
         NavMeshPath reachPath;
+        AudioSource chaseAudio;
+        bool chaseSoundOn;
 
         // ------------------------------------------------------------
         // Verktyg för hjärnan
@@ -150,6 +165,25 @@ namespace Gclone
         /// <summary>Bär spelaren nyckeln just nu? (true/false)</summary>
         public bool PlayerHasKey => Nyckel.PlayerHasKey;
 
+        /// <summary>Starta jaktljudet (händer inget om det redan spelas).</summary>
+        public void PlayChaseSound()
+        {
+            if (chaseSound == null) return;
+            chaseSoundOn = true;
+            chaseAudio.volume = chaseVolume;
+            if (!chaseAudio.isPlaying)
+            {
+                chaseAudio.clip = chaseSound;
+                chaseAudio.Play();
+            }
+        }
+
+        /// <summary>Stoppa jaktljudet. Det tonas bort mjukt i stället för att klippas av.</summary>
+        public void StopChaseSound()
+        {
+            chaseSoundOn = false;
+        }
+
         /// <summary>Byt färg, så att man ser vilket tillstånd nextboten är i.</summary>
         public void SetColor(Color color)
         {
@@ -167,6 +201,16 @@ namespace Gclone
             agent = GetComponent<NavMeshAgent>();
             agent.updateRotation = false; // vi vänder oss själva mot spelaren
             reachPath = new NavMeshPath();
+
+            // Ljudkällan sitter i nextboten. spatialBlend = 1 betyder 3D-ljud:
+            // man hör varifrån det kommer, och det blir starkare ju närmare den är.
+            chaseAudio = gameObject.AddComponent<AudioSource>();
+            chaseAudio.playOnAwake = false;
+            chaseAudio.loop = true;
+            chaseAudio.spatialBlend = 1f;
+            chaseAudio.rolloffMode = AudioRolloffMode.Linear;
+            chaseAudio.minDistance = 3f;
+            chaseAudio.maxDistance = chaseSoundDistance;
         }
 
         void Start()
@@ -177,6 +221,16 @@ namespace Gclone
             // Vägkartan (NavMesh) byggs när banan startar, så agenten slås på först nu
             agent.enabled = true;
             agent.Warp(transform.position);
+        }
+
+        void Update()
+        {
+            // Tona bort jaktljudet när det ska stoppas
+            if (!chaseSoundOn && chaseAudio.isPlaying)
+            {
+                chaseAudio.volume -= chaseVolume / Mathf.Max(chaseFadeTime, 0.01f) * Time.deltaTime;
+                if (chaseAudio.volume <= 0f) chaseAudio.Stop();
+            }
         }
 
         void LateUpdate()
