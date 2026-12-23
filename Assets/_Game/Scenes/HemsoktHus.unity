@@ -38761,6 +38761,10 @@ MonoBehaviour:
   minHideDistanceFromPlayer: 8
   look: {fileID: 0}
   jumpscareImage: {fileID: 2800000, guid: d36d4e57ca7224a40b5ef4f3a2daad18, type: 3}
+  chaseSound: {fileID: 8300000, guid: ae59766a741fd6e4c897f1e483f10bd8, type: 3}
+  chaseVolume: 1
+  chaseSoundDistance: 40
+  chaseFadeTime: 1
 --- !u!195 &1539889932
 NavMeshAgent:
   m_ObjectHideFlags: 0

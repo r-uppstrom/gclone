@@ -94,6 +94,7 @@ namespace Gclone
             state = NextbotState.GomDig;
             hideSpot = body.FindHiddenSpot();
             body.SetColor(Color.blue);
+            body.StopChaseSound();
         }
 
         // Update...() körs VARJE frame medan vi är i tillståndet
@@ -162,6 +163,7 @@ namespace Gclone
         {
             state = NextbotState.Chase;
             body.SetColor(Color.red);
+            body.PlayChaseSound();
             
             if(body.PlayerHasKey)
             {
@@ -193,6 +195,7 @@ namespace Gclone
             body.Stop();
             scareTimer = 1;
             body.ShowJumpscare();
+            body.StopChaseSound();
         }
 
         void UpdateFangad()
