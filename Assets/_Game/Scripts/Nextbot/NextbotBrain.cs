@@ -48,6 +48,9 @@ namespace Gclone
         public float maxChaseTime = 35f;
         public float keychaseChance = 0.7f;
         public float keyExtraChaseTime = 5f;
+        public float minFlashTime = 7f;
+        public float maxFlashTime = 10f;
+
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
@@ -56,6 +59,7 @@ namespace Gclone
         Vector3 hideSpot;
         float chaseTimer;
         float scareTimer;
+        float flashTimer;
 
         void Start()
         {
@@ -164,6 +168,8 @@ namespace Gclone
             state = NextbotState.Chase;
             body.SetColor(Color.red);
             body.PlayChaseSound();
+            body.FlashEye();
+            flashTimer = Random.Range(minFlashTime, maxFlashTime);
             
             if(body.PlayerHasKey)
             {
@@ -179,6 +185,7 @@ namespace Gclone
         {
             body.GoTo(body.PlayerPosition, chaseSpeed);
             chaseTimer -= Time.deltaTime;
+            flashTimer -= Time.deltaTime;
             if (chaseTimer <= 0)
             {
                 StartGomDig();
@@ -186,6 +193,11 @@ namespace Gclone
             if (body.DistanceToPlayer<=catchDistance)
             {
                 StartFangad();
+            }
+            if(flashTimer<=0)
+            {
+                body.FlashEye();
+                flashTimer = Random.Range(minFlashTime, maxFlashTime);
             }
         }
 
