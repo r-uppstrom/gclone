@@ -38745,6 +38745,7 @@ MonoBehaviour:
   minDistance: 15
   minStareTime: 3
   maxStareTime: 5
+  teleportChanse: 0.5
   state: 0
 --- !u!114 &1539889931
 MonoBehaviour:
@@ -38763,7 +38764,7 @@ MonoBehaviour:
   wallLayers:
     serializedVersion: 2
     m_Bits: 256
-  hideSearchRadius: 25
+  hideSearchRadius: 35
   minHideDistanceFromPlayer: 8
   look: {fileID: 0}
   jumpscareImage: {fileID: 2800000, guid: d36d4e57ca7224a40b5ef4f3a2daad18, type: 3}

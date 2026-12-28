@@ -55,7 +55,7 @@ namespace Gclone
         public float minDistance = 15f;
         public float minStareTime = 3f;
         public float maxStareTime = 5f;
-
+        public float teleportChanse = 0.5f;
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
@@ -117,6 +117,10 @@ namespace Gclone
 
             if (body.HasArrived())
             {
+                if (Random.value <= teleportChanse && !body.CanSeePlayer())
+                {
+                    body.TeleportTo(body.FindHiddenSpot());
+                }
                 StartStalk();
             }
         }

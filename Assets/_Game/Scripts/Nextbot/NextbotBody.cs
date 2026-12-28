@@ -108,6 +108,18 @@ namespace Gclone
             }
         }
 
+        /// <summary>Flytta nextboten direkt till en plats, utan att gå dit.</summary>
+        public void TeleportTo(Vector3 position)
+        {
+            // Warp flyttar agenten på vägkartan (NavMesh). Ändrar man bara
+            // transform.position tror agenten att den fortfarande står kvar.
+            agent.Warp(position);
+
+            // Glöm den gamla vägen, så att nästa GoTo räknar ut en ny väg härifrån
+            agent.ResetPath();
+            lastTarget = Vector3.positiveInfinity;
+        }
+
         /// <summary>Stå still.</summary>
         public void Stop()
         {
