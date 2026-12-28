@@ -38,7 +38,7 @@ namespace Gclone
         [Header("Farter (meter per sekund)")]
         public float hideSpeed = 7f;
         public float stalkSpeed = 1.2f;
-        public float chaseSpeed = 5f;
+        public float chaseSpeed = 5.1f;
         public float catchDistance = 1.2f;
 
         [Header("Chase")]
@@ -56,6 +56,7 @@ namespace Gclone
         public float minStareTime = 3f;
         public float maxStareTime = 5f;
         public float teleportChanse = 0.5f;
+        public float chaseteleportChance = 0.3f;
 
         [Header("Just nu (bara för att titta på)")]
         public NextbotState state;
@@ -189,6 +190,10 @@ namespace Gclone
             {
                 body.FlashEye();
                 flashTimer = Random.Range(minFlashTime, maxFlashTime);
+                if(Random.value<=chaseteleportChance && body.PlayerIsMoving && body.FindHiddenSpotAhead())
+                {
+                    body.TeleportTo(body.SpotAhead);
+                }
             }
         }
 

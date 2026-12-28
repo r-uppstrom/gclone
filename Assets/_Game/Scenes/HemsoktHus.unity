@@ -38746,6 +38746,7 @@ MonoBehaviour:
   minStareTime: 3
   maxStareTime: 5
   teleportChanse: 0.5
+  chaseteleportChance: 0.3
   state: 0
 --- !u!114 &1539889931
 MonoBehaviour:
@@ -38778,6 +38779,10 @@ MonoBehaviour:
   eyeFlashVolume: 1
   heartbeatSound: {fileID: 8300000, guid: 56937680f8a643041913258b3003f179, type: 3}
   heartbeatVolume: 0.6
+  playerMovingSpeed: 1
+  aheadMinDistance: 15
+  aheadMaxDistance: 20
+  aheadAngle: 30
 --- !u!195 &1539889932
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -14,7 +14,7 @@ namespace Gclone
     {
         [Header("Syn")]
         [Tooltip("Hur långt nextboten kan se, i meter.")]
-        public float sightDistance = 15f;
+        public float sightDistance = 50f;
 
         [Tooltip("Höjden nextboten tittar från.")]
         public float eyeHeight = 1f;
@@ -24,7 +24,7 @@ namespace Gclone
 
         [Header("Gömställen")]
         [Tooltip("Hur långt bort nextboten letar efter gömställen.")]
-        public float hideSearchRadius = 25f;
+        public float hideSearchRadius = 35f;
 
         [Tooltip("Gömstället måste vara minst så här långt från spelaren.")]
         public float minHideDistanceFromPlayer = 8f;
@@ -58,7 +58,7 @@ namespace Gclone
         public AudioClip eyeFlashSound;
 
         [Tooltip("Hur länge blixten syns, i sekunder.")]
-        public float eyeFlashTime = 0.5f;
+        public float eyeFlashTime = 0.4f;
 
         [Tooltip("Hur högt bruset är (0 = tyst, 1 = fullt).")]
         [Range(0f, 1f)] public float eyeFlashVolume = 1f;
@@ -70,6 +70,19 @@ namespace Gclone
         [Tooltip("Hur högt hjärtslaget är (0 = tyst, 1 = fullt).")]
         [Range(0f, 1f)] public float heartbeatVolume = 0.6f;
 
+        [Header("Gömställe framför spelaren")]
+        [Tooltip("Spelaren räknas som att den rör sig om den är snabbare än så här, i meter per sekund.")]
+        public float playerMovingSpeed = 1f;
+
+        [Tooltip("Gömstället framför spelaren måste vara minst så här långt bort, i meter.")]
+        public float aheadMinDistance = 15f;
+
+        [Tooltip("Gömstället framför spelaren får vara högst så här långt bort, i meter.")]
+        public float aheadMaxDistance = 20f;
+
+        [Tooltip("Hur många grader åt sidan från spelarens riktning det får ligga.")]
+        public float aheadAngle = 30f;
+
         NavMeshAgent agent;
         Transform player;
         JumpscareScreen jumpscare;
@@ -80,6 +93,8 @@ namespace Gclone
         AudioSource chaseAudio;
         bool chaseSoundOn;
         AudioSource heartbeatAudio;
+        Vector3 lastPlayerPosition;
+        Vector3 playerVelocity;
 
         // ------------------------------------------------------------
         // Verktyg för hjärnan
@@ -174,6 +189,56 @@ namespace Gclone
             }
 
             return best;
+        }
+
+        /// <summary>Rör sig spelaren? (Snabbare än Player Moving Speed.)</summary>
+        public bool PlayerIsMoving => playerVelocity.magnitude > playerMovingSpeed;
+
+        /// <summary>Gömstället som FindHiddenSpotAhead() hittade senast.</summary>
+        public Vector3 SpotAhead { get; private set; }
+
+        /// <summary>
+        /// Leta efter ett gömställe dit spelaren är på väg: 15–20 m bort i spelarens
+        /// riktning, och där spelaren inte ser det. Svarar true om den hittade ett,
+        /// och då ligger stället i SpotAhead.
+        /// </summary>
+        public bool FindHiddenSpotAhead()
+        {
+            // Riktningen spelaren rör sig åt, bara längs golvet (Y = 0)
+            Vector3 direction = playerVelocity;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < 0.01f) return false;
+            direction.Normalize();
+
+            for (int i = 0; i < 30; i++)
+            {
+                // Slumpa en riktning lite åt sidan och ett avstånd framåt
+                float angle = Random.Range(-aheadAngle, aheadAngle);
+                float distance = Random.Range(aheadMinDistance, aheadMaxDistance);
+                Vector3 guess = player.position + Quaternion.Euler(0f, angle, 0f) * direction * distance;
+
+                if (!NavMesh.SamplePosition(guess, out NavMeshHit hit, 3f, NavMesh.AllAreas)) continue;
+                Vector3 spot = hit.position;
+
+                // Samma våning som spelaren (inte långt upp eller ner)
+                if (Mathf.Abs(spot.y - player.position.y) > 3f) continue;
+
+                // Tillräckligt långt bort, även efter att stället flyttats till vägkartan
+                Vector3 flat = spot - player.position;
+                flat.y = 0f;
+                if (flat.magnitude < aheadMinDistance) continue;
+
+                // Spelaren får inte se stället
+                if (!Physics.Linecast(player.position, spot + Vector3.up * eyeHeight, wallLayers)) continue;
+
+                // Nextboten måste kunna gå därifrån (inte ett instängt rum)
+                if (!agent.CalculatePath(spot, reachPath) || reachPath.status != NavMeshPathStatus.PathComplete) continue;
+
+                SpotAhead = spot;
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>Visa jumpscare-bilden över hela synfältet.</summary>
@@ -296,10 +361,22 @@ namespace Gclone
             // Vägkartan (NavMesh) byggs när banan startar, så agenten slås på först nu
             agent.enabled = true;
             agent.Warp(transform.position);
+            lastPlayerPosition = player.position;
         }
 
         void Update()
         {
+            // Räkna ut hur fort och åt vilket håll spelaren rör sig. Vi jämför var huvudet är
+            // nu med var det var förra framen. Då räknas både armrörelser och att gå på riktigt.
+            Vector3 moved = player.position - lastPlayerPosition;
+            lastPlayerPosition = player.position;
+            if (Time.deltaTime > 0f && moved.magnitude < 5f) // ett stort hopp = omstart, räknas inte
+            {
+                // Jämna ut farten lite så att den inte hoppar fram och tillbaka varje frame
+                Vector3 velocityNow = moved / Time.deltaTime;
+                playerVelocity = Vector3.Lerp(playerVelocity, velocityNow, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            }
+
             // Tona bort jaktljudet när det ska stoppas
             if (!chaseSoundOn && chaseAudio.isPlaying)
             {
