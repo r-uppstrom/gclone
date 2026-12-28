@@ -38741,6 +38741,10 @@ MonoBehaviour:
   keyExtraChaseTime: 5
   minFlashTime: 7
   maxFlashTime: 10
+  stareChanse: 0.4
+  minDistance: 15
+  minStareTime: 3
+  maxStareTime: 5
   state: 0
 --- !u!114 &1539889931
 MonoBehaviour:
@@ -38771,6 +38775,8 @@ MonoBehaviour:
   eyeFlashSound: {fileID: 8300000, guid: 45bb99ccaa67ce1498a53b6264c0b8f5, type: 3}
   eyeFlashTime: 0.4
   eyeFlashVolume: 1
+  heartbeatSound: {fileID: 8300000, guid: 56937680f8a643041913258b3003f179, type: 3}
+  heartbeatVolume: 0.6
 --- !u!195 &1539889932
 NavMeshAgent:
   m_ObjectHideFlags: 0

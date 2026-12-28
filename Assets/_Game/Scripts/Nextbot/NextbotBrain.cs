@@ -11,6 +11,7 @@ namespace Gclone
         Stalk,   // smyger långsamt mot spelaren
         Chase,   // jagar spelaren snabbt
         Fangad,
+        Stare,
     }
 
     /// <summary>
@@ -50,6 +51,10 @@ namespace Gclone
         public float keyExtraChaseTime = 5f;
         public float minFlashTime = 7f;
         public float maxFlashTime = 10f;
+        public float stareChanse = 0.4f;
+        public float minDistance = 15f;
+        public float minStareTime = 3f;
+        public float maxStareTime = 5f;
 
 
         [Header("Just nu (bara för att titta på)")]
@@ -60,6 +65,7 @@ namespace Gclone
         float chaseTimer;
         float scareTimer;
         float flashTimer;
+        float stareTimer;
 
         void Start()
         {
@@ -84,6 +90,9 @@ namespace Gclone
                     break;
                 case NextbotState.Fangad:
                     UpdateFangad();
+                    break;
+                case NextbotState.Stare:
+                    UpdateStare();
                     break;
             }
         }
@@ -123,40 +132,18 @@ namespace Gclone
         }
         void UpdateStalk()
         {
-            body.GoTo(body.PlayerPosition, stalkSpeed);
+            body.GoTo(body.PlayerPosition, stalkSpeed);            
             if (body.CanSeePlayer()) 
             {
-
-                if (body.PlayerHasKey)
+                if(body.DistanceToPlayer >= minDistance && Random.value < stareChanse)
                 {
-                    if (Random.value < keychaseChance)
-                    {
-                        StartChase();
-
-                    }
-
-
-                    else
-                        StartGomDig();
+                    StartStare();
                 }
-                
-                
                 else
                 {
-                    if (Random.value < chaseChance)
-                    {
-                        StartChase();
-
-                    }
-
-
-                    else
-                        StartGomDig();
+                    RandomChaseOrGomma();
                 }
-
             }
-
-
         }
 
         // =====================================================================
@@ -220,6 +207,55 @@ namespace Gclone
                 StartGomDig();
             }
 
+        }
+
+        void RandomChaseOrGomma()
+        {
+            if (body.PlayerHasKey)
+            {
+                if (Random.value < keychaseChance)
+                {
+                    StartChase();
+
+                }
+
+
+                else
+                    StartGomDig();
+            }
+
+
+            else
+            {
+                if (Random.value < chaseChance)
+                {
+                    StartChase();
+
+                }
+
+
+                else
+                    StartGomDig();
+            }
+        }
+
+        
+        void StartStare()
+        {
+            state = NextbotState.Stare;
+            body.Stop();
+            stareTimer = Random.Range(minStareTime, maxStareTime);
+            body.PlayHeartbeat();
+        }
+
+        void UpdateStare()
+        {
+            stareTimer -= Time.deltaTime;
+            if (stareTimer <= 0 || body.DistanceToPlayer < minDistance)
+            {
+                RandomChaseOrGomma();
+                body.StopHeartbeat();
+            }
         }
     }
 }

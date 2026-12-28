@@ -16,3 +16,6 @@
   Ska göras om till en fri version (utan låten) innan den kan delas.
 - `Assets/_Game/ljud/blixt.ogg` (ögonblixten): fritt ljud från en sida med upphovsrättsfria ljud
   (sidans namn: fyll i). Klippt och förstärkt med ffmpeg.
+- `Assets/_Game/ljud/hjartslag.ogg` (hjärtslaget när nextboten stirrar): från en YouTube-kanal
+  med gratis ljud. Kanalen skriver i beskrivningen att alla ljud får användas fritt
+  (kanalen heter youtube_sound_effects). Ljudet är utplockat ur en mobilinspelning med ffmpeg.

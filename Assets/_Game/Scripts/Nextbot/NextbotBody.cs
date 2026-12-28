@@ -63,6 +63,13 @@ namespace Gclone
         [Tooltip("Hur högt bruset är (0 = tyst, 1 = fullt).")]
         [Range(0f, 1f)] public float eyeFlashVolume = 1f;
 
+        [Header("Hjärtslag")]
+        [Tooltip("Hjärtslaget som spelas när nextboten stirrar på dig (dra in en ljudfil hit).")]
+        public AudioClip heartbeatSound;
+
+        [Tooltip("Hur högt hjärtslaget är (0 = tyst, 1 = fullt).")]
+        [Range(0f, 1f)] public float heartbeatVolume = 0.6f;
+
         NavMeshAgent agent;
         Transform player;
         JumpscareScreen jumpscare;
@@ -72,6 +79,7 @@ namespace Gclone
         NavMeshPath reachPath;
         AudioSource chaseAudio;
         bool chaseSoundOn;
+        AudioSource heartbeatAudio;
 
         // ------------------------------------------------------------
         // Verktyg för hjärnan
@@ -214,6 +222,24 @@ namespace Gclone
             chaseSoundOn = false;
         }
 
+        /// <summary>Spela hjärtslaget. Det låter som att det kommer inifrån spelaren, inte från nextboten.</summary>
+        public void PlayHeartbeat()
+        {
+            if (heartbeatSound == null) return;
+            heartbeatAudio.volume = heartbeatVolume;
+            if (!heartbeatAudio.isPlaying)
+            {
+                heartbeatAudio.clip = heartbeatSound;
+                heartbeatAudio.Play();
+            }
+        }
+
+        /// <summary>Stoppa hjärtslaget.</summary>
+        public void StopHeartbeat()
+        {
+            heartbeatAudio.Stop();
+        }
+
         /// <summary>Byt färg, så att man ser vilket tillstånd nextboten är i.</summary>
         public void SetColor(Color color)
         {
@@ -241,6 +267,13 @@ namespace Gclone
             chaseAudio.rolloffMode = AudioRolloffMode.Linear;
             chaseAudio.minDistance = 3f;
             chaseAudio.maxDistance = chaseSoundDistance;
+
+            // Hjärtslaget är 2D-ljud (spatialBlend = 0): det låter lika högt var
+            // nextboten än är, som om det kommer inifrån ditt eget huvud.
+            heartbeatAudio = gameObject.AddComponent<AudioSource>();
+            heartbeatAudio.playOnAwake = false;
+            heartbeatAudio.loop = true;
+            heartbeatAudio.spatialBlend = 0f;
         }
 
         void Start()
